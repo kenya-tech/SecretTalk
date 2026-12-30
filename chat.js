@@ -11,6 +11,11 @@ serverTimestamp
 from
 "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
 
+// show user text as text, never as HTML
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g,
+(c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+
 
 // GET DATA FROM URL
 
@@ -50,7 +55,7 @@ receiverName = anonymousId;
 
 
 
-document.getElementById("chatTitle").innerHTML =
+document.getElementById("chatTitle").textContent =
 "Chat with " + receiverName;
 
 
@@ -143,11 +148,11 @@ max-width:70%;
 ">
 
 <p>
-${data.text}
+${esc(data.text)}
 </p>
 
 <small>
-${data.sender}
+${esc(data.sender)}
 </small>
 
 </div>

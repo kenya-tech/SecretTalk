@@ -1,0 +1,89 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isApproved() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/readers/$(request.auth.uid)).data.status == 'approved';
+    }
+
+    // Existing SecretTalk features: read and add only. Nobody can edit or delete.
+    match /messages/{messageId} {
+      allow read, create: if true;
+    }
+    match /users/{userId} {
+      allow read, create: if true;
+    }
+
+    // The Story. Admins are added by hand in the Firebase console only.
+    match /admins/{uid} {
+      allow get: if isMe(uid);
+    }
+
+    match /readers/{uid} {
+      allow get: if isMe(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['username', 'status', 'createdAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.username.matches('^[a-z0-9_]{3,20}$')
+        && !(request.resource.data.username in ['mauricio', 'admin', 'administrator', 'author'])
+        && request.auth.token.email == request.resource.data.username + '@readers.secrettalk.app';
+      allow update: if isAdmin()
+        || (isMe(uid) && resource.data.status == 'approved'
+            && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['currentChapter', 'lastSeen', 'lastMessageAt']));
+      allow delete: if isAdmin();
+    }
+
+    match /chapters/{chapterId} {
+      allow read: if isAdmin() || isApproved();
+      allow write: if isAdmin();
+    }
+
+    match /reading/{readingId} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isApproved()
+        && request.resource.data.keys()
+           .hasOnly(['uid', 'username', 'chapterId', 'chapter', 'seconds', 'lastSeen'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username + '@readers.secrettalk.app' == request.auth.token.email
+        && readingId == request.auth.uid + '_' + request.resource.data.chapterId
+        && request.resource.data.seconds is int;
+    }
+
+    match /events/{eventId} {
+      allow read, delete: if isAdmin();
+      allow create: if isApproved()
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'type', 'chapter', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username + '@readers.secrettalk.app' == request.auth.token.email
+        && request.resource.data.at == request.time;
+    }
+
+    match /taps/{tapId} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['who', 'at'])
+        && request.resource.data.who is string
+        && request.resource.data.who.size() <= 30
+        && request.resource.data.at == request.time;
+    }
+
+    match /threads/{uid}/messages/{messageId} {
+      allow read: if isAdmin() || (isMe(uid) && isApproved());
+      allow create: if request.resource.data.keys().hasOnly(['text', 'from', 'chapter', 'at'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.at == request.time
+        && ((isAdmin() && request.resource.data.from == 'admin')
+            || (isMe(uid) && isApproved() && request.resource.data.from == 'reader'));
+    }
+  }
+}

@@ -8,6 +8,11 @@ import {
 } from 
 "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
 
+// show user text as text, never as HTML
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g,
+(c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+
 
 const messagesDiv = document.getElementById("messages");
 
@@ -39,7 +44,7 @@ onSnapshot(
 
 
         messagesDiv.innerHTML =
-        "<h2>Inbox: " + receiver + "</h2>";
+        "<h2>Inbox: " + esc(receiver) + "</h2>";
 
 
 
@@ -69,7 +74,7 @@ onSnapshot(
             border-radius:15px;
             ">
 
-            <p>${data.text}</p>
+            <p>${esc(data.text)}</p>
 
             <small>Anonymous</small>
 

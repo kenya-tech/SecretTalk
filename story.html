@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Story - SecretTalk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="story.css">
+</head>
+<body class="story-body">
+
+<nav class="story-nav">
+  <a href="home.html">← Home</a>
+  <span id="whoami"></span>
+  <button id="signOutBtn" class="mini" hidden>Sign out</button>
+</nav>
+
+<!-- JOIN / SIGN IN -->
+<section id="gate" class="container" hidden>
+  <h1>📖 The Story</h1>
+  <p id="gateIntro">This story is private. Choose a username and ask to join. The author approves each reader.</p>
+  <input id="user" placeholder="Username (letters, numbers, _)" maxlength="20" autocomplete="username">
+  <input id="pass" type="password" placeholder="Password (6 or more characters)" autocomplete="current-password">
+  <label id="consentRow" class="consent">
+    <input type="checkbox" id="consent">
+    <span>I understand the author can see my username, which chapters I open, how long I stay, copy, print or screenshot-key attempts, and my chat messages. I will not copy or share the story.</span>
+  </label>
+  <button id="joinBtn">Ask to join</button>
+  <button id="loginBtn" class="ghost">I already asked, sign me in</button>
+  <p id="gateStatus" role="status"></p>
+  <div class="divider"></div>
+  <button id="adminToggle" class="ghost">🔐 Administrator</button>
+</section>
+
+<section id="waiting" class="container" hidden>
+  <h1>⏳</h1>
+  <p id="waitText"></p>
+</section>
+
+<!-- BOOK -->
+<main id="book" hidden>
+  <div class="toolbar">
+    <button id="tocBtn" class="mini">☰ Chapters</button>
+    <button id="backAdmin" class="mini" hidden>Back to admin</button>
+  </div>
+  <ol id="toc" hidden></ol>
+  <article id="page" class="page"></article>
+  <div class="pager">
+    <button id="prevBtn">‹ Previous</button>
+    <span id="pageNo"></span>
+    <button id="nextBtn">Next ›</button>
+  </div>
+  <section id="chatBox" class="chat">
+    <h3>💬 Ask the author</h3>
+    <p class="hint">Only you and the author can see this conversation.</p>
+    <div id="chatLog"></div>
+    <textarea id="chatText" placeholder="Ask a question about this chapter..." maxlength="1000"></textarea>
+    <button id="chatSend">Send</button>
+  </section>
+  <div id="watermark" aria-hidden="true"></div>
+</main>
+
+<!-- ADMIN -->
+<section id="admin" class="admin" hidden>
+  <h1>🔐 Administration</h1>
+  <div class="stats">
+    <div><b id="sJoined">0</b><span>joined</span></div>
+    <div><b id="sPending">0</b><span>waiting</span></div>
+    <div><b id="sTaps">0</b><span>story taps</span></div>
+    <div><b id="sAlerts">0</b><span>alerts</span></div>
+  </div>
+  <div class="tabs">
+    <button data-tab="readers" class="mini">Readers</button>
+    <button data-tab="activity" class="mini">Reading</button>
+    <button data-tab="alerts" class="mini">Alerts</button>
+    <button data-tab="chats" class="mini">Chat</button>
+    <button data-tab="taps" class="mini">Taps</button>
+    <button data-tab="story" class="mini">Story</button>
+  </div>
+  <div class="tab" id="tab-readers"></div>
+  <div class="tab" id="tab-activity" hidden></div>
+  <div class="tab" id="tab-alerts" hidden></div>
+  <div class="tab" id="tab-chats" hidden>
+    <div id="threadList"></div>
+    <div id="threadView" hidden>
+      <h3 id="threadName"></h3>
+      <div id="adminLog"></div>
+      <textarea id="adminText" placeholder="Reply..." maxlength="1000"></textarea>
+      <button id="adminSend">Send reply</button>
+    </div>
+  </div>
+  <div class="tab" id="tab-taps" hidden></div>
+  <div class="tab" id="tab-story" hidden>
+    <p>Choose <b>story-content.json</b> to publish or update the story.</p>
+    <input type="file" id="storyFile" accept=".json,application/json">
+    <p id="uploadStatus" role="status"></p>
+    <button id="previewBtn">Preview the book</button>
+  </div>
+</section>
+
+<script type="module" src="story.js"></script>
+</body>
+</html>

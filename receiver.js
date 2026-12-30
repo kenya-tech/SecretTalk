@@ -10,6 +10,11 @@ onSnapshot
 from
 "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
 
+// show user text as text, never as HTML
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g,
+(c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+
 
 
 // GET LOGGED IN USER
@@ -230,23 +235,22 @@ messagesDiv.innerHTML += `
 
 <h3>
 
-${chat.anonymousId}
+${esc(chat.anonymousId)}
 
 </h3>
 
 
 <p>
 
-${chat.lastMessage}
+${esc(chat.lastMessage)}
 
 </p>
 
 
 
-<button onclick="openChat(
-'${chat.conversationId}',
-'${chat.anonymousId}'
-)">
+<button class="open-chat"
+data-conversation="${esc(chat.conversationId)}"
+data-anonymous="${esc(chat.anonymousId)}">
 
 Open Chat
 
@@ -276,6 +280,14 @@ Open Chat
 
 
 // OPEN CHAT
+
+document.getElementById("messages").addEventListener("click", (event)=>{
+
+const b = event.target.closest(".open-chat");
+
+if(b) openChat(b.dataset.conversation, b.dataset.anonymous);
+
+});
 
 window.openChat = function(conversationId, anonymousId){
 

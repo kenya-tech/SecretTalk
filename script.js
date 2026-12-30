@@ -116,7 +116,7 @@ document.getElementById("receiverName");
 if(receiverName){
 
 
-receiverName.innerHTML =
+receiverName.textContent =
 
 "Send " + receiver + " an anonymous message";
 
