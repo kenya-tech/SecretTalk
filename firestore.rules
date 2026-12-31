@@ -13,12 +13,12 @@ service cloud.firestore {
         get(/databases/$(database)/documents/readers/$(request.auth.uid)).data.status == 'approved';
     }
 
-    // Existing SecretTalk features: read and add only. Nobody can edit or delete.
+    // Anonymous features are hidden, so their data (including old passwords) is closed.
     match /messages/{messageId} {
-      allow read, create: if true;
+      allow read, write: if false;
     }
     match /users/{userId} {
-      allow read, create: if true;
+      allow read, write: if false;
     }
 
     // The Story. Admins are added by hand in the Firebase console only.
@@ -31,11 +31,15 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isMe(uid)
         && request.resource.data.keys().hasOnly(['username', 'status', 'createdAt'])
-        && request.resource.data.status == 'pending'
+        && request.resource.data.status == 'approved'
         && request.resource.data.username.matches('^[a-z0-9_]{3,20}$')
         && !(request.resource.data.username in ['mauricio', 'admin', 'administrator', 'author'])
         && request.auth.token.email == request.resource.data.username + '@readers.secrettalk.app';
+      // A removed reader (status 'rejected') cannot let themselves back in.
       allow update: if isAdmin()
+        || (isMe(uid) && resource.data.status == 'pending'
+            && request.resource.data.status == 'approved'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
         || (isMe(uid) && resource.data.status == 'approved'
             && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['currentChapter', 'lastSeen', 'lastMessageAt']));

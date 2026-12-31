@@ -50,7 +50,7 @@ let adminMode = false;
 $("adminToggle").onclick = () => {
   adminMode = !adminMode;
   $("joinBtn").hidden = $("consentRow").hidden = adminMode;
-  $("loginBtn").textContent = adminMode ? "Open administration" : "I already asked, sign me in";
+  $("loginBtn").textContent = adminMode ? "Open administration" : "I have an account, sign me in";
   $("adminToggle").textContent = adminMode ? "← Back to readers" : "🔐 Administrator";
   $("gateStatus").textContent = "";
 };
@@ -107,11 +107,15 @@ onAuthStateChanged(auth, async (user) => {
     }
     const ref = doc(db, "readers", user.uid);
     if (!(await getDoc(ref)).exists()) {
-      await setDoc(ref, { username, status: "pending", createdAt: serverTimestamp() });
+      // new accounts get access at once; the pending fallback covers old Firestore rules
+      const join = (status) => setDoc(ref, { username, status, createdAt: serverTimestamp() });
+      await join("approved").catch(() => join("pending"));
     }
     let opened = false;
     listen(ref, async (snap) => {
       const status = snap.data()?.status;
+      // anyone who asked before access became automatic is let in now
+      if (status === "pending") updateDoc(ref, { status: "approved" }).catch(() => {});
       if (status === "approved") {
         if (!opened) { opened = true; await openBook(); watchThread(); }
         return;
@@ -121,7 +125,7 @@ onAuthStateChanged(auth, async (user) => {
       $("page").textContent = "";
       $("waitText").textContent = status === "pending"
         ? "Your request has been sent. This page opens by itself when the author accepts you."
-        : "Your request was not accepted.";
+        : "The author has removed your access.";
       show("waiting");
     });
   } catch (e) {
@@ -321,12 +325,12 @@ function openAdmin() {
 
     fill($("tab-readers"), readers.map((r) => {
       const actions = [];
-      if (r.status !== "approved") actions.push(button("Accept", () => setStatus(r.uid, "approved")));
-      if (r.status !== "rejected") actions.push(button(r.status === "approved" ? "Remove" : "Reject",
+      if (r.status !== "approved") actions.push(button(r.status === "pending" ? "Accept" : "Restore", () => setStatus(r.uid, "approved")));
+      if (r.status !== "rejected") actions.push(button("Remove",
         () => setStatus(r.uid, "rejected")));
-      return row(`${r.username} · ${r.status}` +
+      return row(`${r.username} · ${r.status === "rejected" ? "removed" : r.status}` +
         (r.lastSeen ? ` · on ${r.currentChapter}, ${when(r.lastSeen)}` : ""), ...actions);
-    }), "No requests yet.");
+    }), "Nobody has joined yet.");
 
     fill($("threadList"), readers.filter((r) => r.status === "approved").map((r) => {
       const unread = r.lastMessageAt && (!r.adminSeenAt || r.lastMessageAt.seconds > r.adminSeenAt.seconds);
