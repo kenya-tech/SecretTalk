@@ -505,3 +505,8 @@ font-size:15px;
 box-shadow:0 5px 15px rgba(0,0,0,0.2);
 
 }
+
+/* Home and The Story links on every page */
+.site-nav{display:flex;justify-content:center;gap:10px;margin-bottom:10px;}
+.site-nav a{background:#fff0f7;color:#9b4dca;font-weight:600;font-size:14px;
+    text-decoration:none;padding:9px 16px;border-radius:25px;}

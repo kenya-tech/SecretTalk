@@ -80,7 +80,6 @@ async function attempt(action) {
 }
 
 $("joinBtn").onclick = () => attempt(async ({ username, email, password }) => {
-  if (!$("consent").checked) throw new Error("Please tick the box first.");
   if (RESERVED.includes(username)) throw new Error("That username is reserved.");
   await createUserWithEmailAndPassword(auth, email, password);
 });

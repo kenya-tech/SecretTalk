@@ -5,8 +5,6 @@
 .story-body .container{margin:0 auto;}
 button.mini{width:auto;padding:8px 14px;font-size:14px;margin:4px 0;}
 button.ghost{background:#fff0f7;color:#9b4dca;}
-.consent{display:flex;gap:10px;text-align:left;font-size:13px;color:#666;margin:8px 0;}
-.consent input{width:auto;margin:2px 0 0;}
 
 #book,.admin{max-width:680px;margin:0 auto;}
 #book{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}

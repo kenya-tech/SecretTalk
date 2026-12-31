@@ -1,4 +1,4 @@
-const CACHE_NAME = "secrettalk-v5";
+const CACHE_NAME = "secrettalk-v6";
 
 
 const FILES_TO_CACHE = [
