@@ -1,7 +1,7 @@
 {
   "name": "SecretTalk",
   "short_name": "SecretTalk",
-  "description": "Anonymous conversations and secret messages",
+  "description": "A private story",
   "start_url": "./home.html",
   "display": "standalone",
   "background_color": "#ffffff",
